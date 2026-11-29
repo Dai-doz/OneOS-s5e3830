@@ -21,7 +21,9 @@ data class ImageChoice(
  * phone matches only when its model number starts with [modelPrefix] AND
  * `ro.product.device` is [codename] AND its SoC model is [socModel]. The probe
  * builds matched model OR codename (the old TestedDevice), which would have
- * let an Exynos variant or a renamed model through.
+ * let an Exynos variant or a renamed model through. The A12s' ported One UI
+ * reports `a12sxxx` and may leave `ro.soc.model` empty; its profile accepts
+ * those two spellings as well.
  */
 data class PhoneProfile(
     /** Stable id: `ONEOS_PROFILE` in session.env, the stage marker, logs. */
@@ -44,10 +46,13 @@ data class PhoneProfile(
     /** Extra switch-time warnings for this phone (no tick needed). */
     val notes: List<Finding> = emptyList(),
 ) {
-    fun matches(model: String, device: String, soc: String): Boolean =
-        model.trim().uppercase(Locale.ROOT).startsWith(modelPrefix) &&
-            device.trim().equals(codename, ignoreCase = true) &&
-            soc.trim().equals(socModel, ignoreCase = true)
+    fun matches(model: String, device: String, soc: String): Boolean {
+        val d = device.trim()
+        return model.trim().uppercase(Locale.ROOT).startsWith(modelPrefix) &&
+            (d.equals(codename, ignoreCase = true) || (codename == "a12s" && d.startsWith("a12s", ignoreCase = true))) &&
+            (soc.trim().equals(socModel, ignoreCase = true) ||
+                (codename == "a12s" && soc.trim().equals("exynos850", ignoreCase = true)))
+    }
 
     fun matches(f: DeviceFacts): Boolean = matches(f.model, f.device, f.soc.model)
 
@@ -161,6 +166,7 @@ object Profiles {
     const val ID_M36 = "m36"
     const val ID_A15_5G = "a15-5g"
     const val ID_S26_FE = "s26-fe"
+    const val ID_A12S = "a12s"
 
     /** The SM8750 and SM8650 phones' note ([PhoneProfile.notes]) and its [Finding.reason]. */
     const val ID_NOTE_OLDER_VENDOR = "profile-vendor-older"
@@ -281,7 +287,8 @@ object Profiles {
      * session has met Samsung's Exynos vendor (the Xclipse GPU's drivers, Exynos's composer3 and AIDL audio HAL).
      * The session scripts have no OriginOS step that depends on the chip; ColorOS 17 and the Pixel 9 Pro XL image
      * reach the home screen on the Exynos 2400's vendor (reports of 0.4.72-0.4.74 from the S24 (Exynos) and
-     * S24 FE). On no other Exynos phone (docs/originos.md, the host check).
+     * S24 FE). 0.5.55: also the Galaxy A12s ([A12S]), an Exynos 850 phone on a ported One UI 9,
+     * untested, as in the M51 port.
      */
     private val ORIGINOS_CHOICE = ImageChoice(Images.ID_ORIGINOS7, PackageSets.ID_ORIGINOS, tested = false)
     private val ORIGINOS_TESTED = ImageChoice(Images.ID_ORIGINOS7, PackageSets.ID_ORIGINOS, tested = true)
@@ -1404,6 +1411,33 @@ object Profiles {
         notes = listOf(EXYNOS, olderVendor("202404 (Android 15)", "6.6")),
     ))
 
+    /**
+     * Galaxy A12s, from 0.5.55: the M51 port's device table on Exynos 850 (SM-A127F, a12s,
+     * s5e3830, Mali-G52, one panel, KernelSU/root). Its One UI 9 is a port, so a regional build
+     * may report `a12sxxx` and leave `ro.soc.model` empty; [SocRules] derives s5e3830 from the
+     * board platform and [matches] accepts either codename spelling. The M51's full guest
+     * lineup, untested on this phone; the host checks in the session scripts are unchanged.
+     */
+    val A12S = withPixelOs(PhoneProfile(
+        id = ID_A12S,
+        label = "Galaxy A12s",
+        modelPrefix = "SM-A127",
+        codename = "a12s",
+        socModel = "s5e3830",
+        form = FormFactor.BAR,
+        choices = listOf(
+            X9U_IN_1105_CHOICE,
+            INFINITYX_CHOICE,
+            LINEAGE_CHOICE,
+            HYPEROS_CHOICE,
+            OXYGEN16_CHOICE,
+            NOTHING_A_CHOICE,
+            ORIGINOS_CHOICE,
+            ONEUI95_CHOICE,
+        ),
+        notes = listOf(EXYNOS),
+    ))
+
     /** The tablets' note (0.5.41): the first tablet sessions, on a tablet system. */
     const val ID_NOTE_TABLET = "profile-tablet"
     const val R_TABLET = "tablet"
@@ -1497,6 +1531,8 @@ object Profiles {
         A55, S25_FE, S_8450, M55S, S_ULTRA_8450_JP, S_PLUS_9945, S_ULTRA_8550_JP, S_9925, A16_MTK, S_8550_JP, M35, M36, A15_5G, S_PLUS_8650,
         S26_FE, S_PLUS_8450, TAB_S9, TAB_S10_FE, TAB_S10_FE_WIFI, TAB_S12_ULTRA, TAB_S9_FE_PLUS, TAB_S9_FE, TAB_S9_FE_5G, TAB_S9_ULTRA, TAB_S11, TAB_S11_ULTRA,
         S_8750_JP,
+        // 0.5.55: the Galaxy A12s (ported One UI 9), the M51's guest lineup.
+        A12S,
     )
 
     /**

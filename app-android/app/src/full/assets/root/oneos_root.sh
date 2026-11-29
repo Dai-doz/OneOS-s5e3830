@@ -292,6 +292,7 @@ profile_info() {
         m35) echo "SM-M356 m35x s5e8835 bar" ;;
         m36) echo "SM-M366 m36x s5e8835 bar" ;;
         a15-5g) echo "SM-A156 a15x MT6835 bar" ;;
+        a12s) echo "SM-A127 a12s s5e3830 bar" ;;
         *) return 1 ;;
     esac
 }
@@ -825,6 +826,16 @@ profile_set() {
         "m36 hyperos-hongkong") echo hyper-hk ;;
         "m36 nothingos5-asteroids") echo nothing-a ;;
         "a15-5g oxygenos16-cph2745") echo oxygen16 ;;
+        # 0.5.55: the Galaxy A12s, the M51's rows on Exynos 850 (ported One UI 9).
+        "a12s coloros17-findx9u-in-1105") echo x9u-in-1105-sultra ;;
+        "a12s infinityx41-findx9u") echo infinityx ;;
+        "a12s lineage24-infiniti") echo lineage ;;
+        "a12s hyperos-lhasa") echo hyper-f8u ;;
+        "a12s oxygenos16-cph2745") echo oxygen16 ;;
+        "a12s nothingos5-asteroids") echo nothing-a ;;
+        "a12s originos7-pd2609ma") echo originos ;;
+        "a12s pixelos17-onyx") echo pixelos ;;
+        "a12s oneui95-s948b") echo oneui95 ;;
         *) a17_on_a16_set "$1" "$2" ;;
     esac
 }
@@ -834,7 +845,7 @@ profile_set() {
 # (oneui8test5: the A35 34c9856c on One UI 8 got the plain set; profile_set asks this list first), as
 # Profiles.withOneUi95OnA16 offers it. A list, not rows of the table, so the table stays exactly what a normal build's
 # app offers (StageAuditTest checks both).
-A17_ON_A16_PROFILES="a06 a07-5g a24 a25 a33 a53 e55 s-fe-9925 s-fe-8450 s-plus-9925 s-ultra-9925 s-ultra-8450 s-ultra-8450-jp s-8450 m55s s-9925 a16-mtk a15-5g flip8 a36 a27 s-8650 s-plus-8650 f8u f7 s-ultra-8850 s-plus-8850 s-8850 s-8850-jp s-plus-9965 s-9965 s-ultra-8750 s-plus-8750 s-8750 s-8750-jp s-ultra-8650 s-8550 s-plus-8550 flip7 a56 a57 s-ultra-8550 flip6 s-9945 flip5 f6 f5 f4 a07 s-edge-8750 s-fe-9945 a26 a35 a54 a16-4g a16-s166 a17 a16 a17-5g a34 a15 flip7-fe a55 s25-fe s26-fe s-plus-9945 s-ultra-8550-jp s-8550-jp m35 m36 s-plus-8450 tab-s9-fe tab-s9-fe-5g tab-s9 tab-s9-ultra tab-s9-fe-plus tab-s10-fe tab-s10-fe-wifi tab-s11 tab-s11-ultra tab-s12-ultra"
+A17_ON_A16_PROFILES="a06 a07-5g a24 a25 a33 a53 e55 s-fe-9925 s-fe-8450 s-plus-9925 s-ultra-9925 s-ultra-8450 s-ultra-8450-jp s-8450 m55s s-9925 a16-mtk a15-5g flip8 a36 a27 s-8650 s-plus-8650 f8u f7 s-ultra-8850 s-plus-8850 s-8850 s-8850-jp s-plus-9965 s-9965 s-ultra-8750 s-plus-8750 s-8750 s-8750-jp s-ultra-8650 s-8550 s-plus-8550 flip7 a56 a57 s-ultra-8550 flip6 s-9945 flip5 f6 f5 f4 a07 s-edge-8750 s-fe-9945 a26 a35 a54 a16-4g a16-s166 a17 a16 a17-5g a34 a15 flip7-fe a55 s25-fe s26-fe s-plus-9945 s-ultra-8550-jp s-8550-jp m35 m36 s-plus-8450 tab-s9-fe tab-s9-fe-5g tab-s9 tab-s9-ultra tab-s9-fe-plus tab-s10-fe tab-s10-fe-wifi tab-s11 tab-s11-ultra tab-s12-ultra a12s"
 # ColorOS 17 (Find X9 Ultra IN) on the S22s held on One UI 8 (0.5.51, owner): its One UI 8 set, as Profiles.withColorOsOnA16.
 COLOROS_A16_PROFILES="s-9925 s-8450 s-plus-9925 s-plus-8450 s-ultra-9925 s-ultra-8450 s-ultra-8450-jp"
 a17_on_a16_set() { # <profile> <image>
@@ -1648,8 +1659,11 @@ do_launch() {
     form=$4
     model=$(getprop ro.product.model)
     case "$model" in "$1"*) ;; *) refuse "this phone ($model) is not a $1" ;; esac
-    [ "$(getprop ro.product.device)" = "$2" ] || refuse "codename $(getprop ro.product.device), profile $M_PROFILE is $2"
-    [ "$(getprop ro.soc.model)" = "$3" ] || refuse "chip $(getprop ro.soc.model), profile $M_PROFILE is $3"
+    [ "$(getprop ro.product.device)" = "$2" ] || [ "$2" = a12s -a "$(getprop ro.product.device)" = a12sxxx ] ||
+        refuse "codename $(getprop ro.product.device), profile $M_PROFILE is $2"
+    [ "$(getprop ro.soc.model)" = "$3" ] || [ "$2" = a12s -a "$(getprop ro.board.platform)" = s5e3830 ] ||
+        [ "$2" = a12s -a "$(getprop ro.board.platform)" = exynos850 ] ||
+        refuse "chip $(getprop ro.soc.model), profile $M_PROFILE is $3"
     isdk=$(image_sdk "$M_IMAGE")
     # The tester build's One UI 9.5 on One UI 8 is the only other Android version that starts (a17_on_a16).
     [ "$(getprop ro.build.version.sdk)" = "$isdk" ] || a17_on_a16 "$M_IMAGE" ||

@@ -62,6 +62,8 @@ object SocRules {
         "pineapple" to "SM8650",
         "sun" to "SM8750",
         "canoe" to "SM8850",
+        "exynos850" to "s5e3830",
+        "s5e3830" to "s5e3830",
     )
 
     private val MARKETING = mapOf(
@@ -74,6 +76,8 @@ object SocRules {
         "S5E9925" to "Exynos 2200",
         "S5E9945" to "Exynos 2400",
         "S5E9955" to "Exynos 2500",
+        "S5E3830" to "Exynos 850",
+        "EXYNOS850" to "Exynos 850",
     )
 
     fun resolve(p: SocProps): SocInfo {

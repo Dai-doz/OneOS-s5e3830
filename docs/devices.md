@@ -45,6 +45,22 @@ SM-A066, MT6835
 |---|---|
 | OxygenOS 16 | 🔲 not tested yet |
 
+## Galaxy A12s
+
+**SM-A127, 4G, Exynos 850**
+
+| System | Status |
+|---|---|
+| ColorOS 17 | 🔲 not tested yet |
+| Infinity-X 4.1 | 🔲 not tested yet |
+| LineageOS 24 | 🔲 not tested yet |
+| HyperOS | 🔲 not tested yet |
+| OxygenOS 16 | 🔲 not tested yet |
+| Nothing OS 5 (A series) | 🔲 not tested yet |
+| OriginOS 7 | 🔲 not tested yet |
+| PixelOS 17, POCO F7 build | 🔲 not tested yet |
+| One UI 9.5 | 🔲 not tested yet |
+
 ## Galaxy A15
 
 **SM-A155, Helio G99**

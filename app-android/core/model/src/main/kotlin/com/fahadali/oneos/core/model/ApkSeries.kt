@@ -57,6 +57,8 @@ enum class ApkSeries(val id: String, val label: String, val profileIds: List<Str
             Profiles.ID_S_PLUS_8450,
             // 0.5.41: the Galaxy Tabs (OxygenOS 17 for tablets, testing).
             Profiles.ID_TAB_S9, Profiles.ID_TAB_S10_FE, Profiles.ID_TAB_S10_FE_WIFI, Profiles.ID_TAB_S12_ULTRA, Profiles.ID_TAB_S9_FE_PLUS, Profiles.ID_TAB_S9_FE, Profiles.ID_TAB_S9_FE_5G, Profiles.ID_TAB_S9_ULTRA, Profiles.ID_TAB_S11, Profiles.ID_TAB_S11_ULTRA,
+            // 0.5.55: the Galaxy A12s (ported One UI 9), the M51's guest lineup.
+            Profiles.ID_A12S,
         ),
     ),
     ;
