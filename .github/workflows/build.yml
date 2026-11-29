@@ -1,11 +1,11 @@
 name: Build OneOS
-run-name: Build OneOS for Galaxy A12s (s5e3830)
+run-name: Build OneOS for ${{ github.ref_name == 'a51' && 'Galaxy A51 (s5e9611)' || 'Galaxy A12s (s5e3830)' }}
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "a51" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "a51" ]
   workflow_dispatch:
 
 permissions:
@@ -65,15 +65,16 @@ jobs:
       - name: Stage Artifacts
         run: |
           mkdir -p dist
+          DEVICE="${{ github.ref_name == 'a51' && 'A51' || 'A12S' }}"
           FULL_APK=$(ls app-android/app/build/outputs/apk/full/debug/*.apk | head -n 1)
           PROBE_APK=$(ls app-android/app/build/outputs/apk/probe/debug/*.apk | head -n 1)
-          cp "$FULL_APK" "dist/OneOS-A12S-full-debug.apk"
-          cp "$PROBE_APK" "dist/OneOS-A12S-probe-debug.apk"
+          cp "$FULL_APK" "dist/OneOS-${DEVICE}-full-debug.apk"
+          cp "$PROBE_APK" "dist/OneOS-${DEVICE}-probe-debug.apk"
           cp switcher/assets/guest_manager.apk "dist/guest_manager.apk"
 
       - name: Upload Debug APKs
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: OneOS-A12S-Debug-APKs
+          name: OneOS-${{ github.ref_name == 'a51' && 'A51' || 'A12S' }}-Debug-APKs
           path: dist/

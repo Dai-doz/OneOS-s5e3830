@@ -210,6 +210,22 @@ SM-A366, Snapdragon 6 Gen 3
 | Infinity-X 4.1 | ⚠️ started in 10 of 11 (11 reports, OneOS 0.4.90) |
 | HyperOS | ⚠️ started in 6 of 9 (9 reports, OneOS 0.4.84); problems reported: Mobile data, SMS, Camera |
 
+## Galaxy A51
+
+**SM-A515, 4G, Exynos 9611**
+
+| System | Status |
+|---|---|
+| ColorOS 17 | 🔲 not tested yet |
+| Infinity-X 4.1 | 🔲 not tested yet |
+| LineageOS 24 | 🔲 not tested yet |
+| HyperOS | 🔲 not tested yet |
+| OxygenOS 16 | 🔲 not tested yet |
+| Nothing OS 5 (A series) | 🔲 not tested yet |
+| OriginOS 7 | 🔲 not tested yet |
+| PixelOS 17, POCO F7 build | 🔲 not tested yet |
+| One UI 9.5 | 🔲 not tested yet |
+
 ## Galaxy A53
 
 SM-A536, 5G, s5e8825

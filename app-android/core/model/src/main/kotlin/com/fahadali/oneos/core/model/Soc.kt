@@ -67,10 +67,16 @@ object SocRules {
         // The A12s' port keeps Samsung's board and platform names (vendor build.prop).
         "erd3830" to "s5e3830",
         "exynos3830" to "s5e3830",
+        // The A51 port's Exynos 9611 vendor (a51-blobs-oneos/vendor.prop).
+        "universal9611" to "s5e9611",
+        "exynos9611" to "s5e9611",
     )
 
-    /** Samsung writes the marketing name into ro.soc.model on Exynos 850 firmware. */
-    private val MODEL_ALIASES = mapOf("exynos 850" to "s5e3830")
+    /** Samsung writes the marketing name into ro.soc.model on Exynos firmware. */
+    private val MODEL_ALIASES = mapOf(
+        "exynos 850" to "s5e3830",
+        "exynos 9611" to "s5e9611",
+    )
 
     private val MARKETING = mapOf(
         "SM8450" to "Snapdragon 8 Gen 1",
@@ -84,6 +90,8 @@ object SocRules {
         "S5E9955" to "Exynos 2500",
         "S5E3830" to "Exynos 850",
         "EXYNOS850" to "Exynos 850",
+        "S5E9611" to "Exynos 9611",
+        "EXYNOS9611" to "Exynos 9611",
     )
 
     fun resolve(p: SocProps): SocInfo {

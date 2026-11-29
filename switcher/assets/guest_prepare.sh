@@ -4009,6 +4009,7 @@ PANO
     <processor model_name="s5e9925" name_cn="三星 Exynos 2200 八核" name_en="Samsung Exynos 2200 Octa-core"/>
     <processor model_name="s5e3830" name_cn="三星 Exynos 850 八核" name_en="Samsung Exynos 850 Octa-core"/>
     <processor model_name="Exynos 850" name_cn="三星 Exynos 850 八核" name_en="Samsung Exynos 850 Octa-core"/>
+    <processor model_name="Exynos 9611" name_cn="三星 Exynos 9611 八核" name_en="Samsung Exynos 9611 Octa-core"/>
 </settings_device_processor_config>
 EXCPU
             } > "$STAGE/oneos_config_processor.xml" &&

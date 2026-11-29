@@ -48,14 +48,21 @@ data class PhoneProfile(
 ) {
     fun matches(model: String, device: String, soc: String): Boolean {
         val d = device.trim()
+        val s = soc.trim()
+        // Ports report the donor's device and the vendor's SoC name. Only these
+        // two profiles accept those spellings, and only under their own model.
+        when (codename) {
+            "a12s" -> return model.trim().uppercase(Locale.ROOT).startsWith(modelPrefix) &&
+                (d.equals("a12s", true) || d.startsWith("a12s", true) || d.equals("a14", true)) &&
+                (s.equals(socModel, true) || s.equals("exynos850", true) || s.equals("Exynos 850", true) ||
+                    s.equals("erd3830", true) || s.equals("exynos3830", true))
+            "a51" -> return model.trim().uppercase(Locale.ROOT).startsWith(modelPrefix) &&
+                d.equals("a51", true) &&
+                (s.equals(socModel, true) || s.equals("Exynos 9611", true) || s.equals("universal9611", true) ||
+                    s.equals("exynos9611", true))
+        }
         return model.trim().uppercase(Locale.ROOT).startsWith(modelPrefix) &&
-            (d.equals(codename, ignoreCase = true) ||
-                (codename == "a12s" && (d.startsWith("a12s", ignoreCase = true) || d.equals("a14", ignoreCase = true)))) &&
-            (soc.trim().equals(socModel, ignoreCase = true) ||
-                (codename == "a12s" && soc.trim().let {
-                    it.equals("exynos850", ignoreCase = true) || it.equals("Exynos 850", ignoreCase = true) ||
-                        it.equals("erd3830", ignoreCase = true) || it.equals("exynos3830", ignoreCase = true)
-                }))
+            d.equals(codename, ignoreCase = true) && s.equals(socModel, ignoreCase = true)
     }
 
     fun matches(f: DeviceFacts): Boolean = matches(f.model, f.device, f.soc.model)
@@ -171,6 +178,7 @@ object Profiles {
     const val ID_A15_5G = "a15-5g"
     const val ID_S26_FE = "s26-fe"
     const val ID_A12S = "a12s"
+    const val ID_A51 = "a51"
 
     /** The SM8750 and SM8650 phones' note ([PhoneProfile.notes]) and its [Finding.reason]. */
     const val ID_NOTE_OLDER_VENDOR = "profile-vendor-older"
@@ -291,8 +299,8 @@ object Profiles {
      * session has met Samsung's Exynos vendor (the Xclipse GPU's drivers, Exynos's composer3 and AIDL audio HAL).
      * The session scripts have no OriginOS step that depends on the chip; ColorOS 17 and the Pixel 9 Pro XL image
      * reach the home screen on the Exynos 2400's vendor (reports of 0.4.72-0.4.74 from the S24 (Exynos) and
-     * S24 FE). 0.5.55: also the Galaxy A12s ([A12S]), an Exynos 850 phone on a ported One UI 9,
-     * untested, as in the M51 port.
+     * S24 FE). 0.5.55: also the Galaxy A12s ([A12S]) and A51 ([A51]), Exynos phones on ported
+     * One UI 9, untested, as in the M51 port.
      */
     private val ORIGINOS_CHOICE = ImageChoice(Images.ID_ORIGINOS7, PackageSets.ID_ORIGINOS, tested = false)
     private val ORIGINOS_TESTED = ImageChoice(Images.ID_ORIGINOS7, PackageSets.ID_ORIGINOS, tested = true)
@@ -1442,6 +1450,21 @@ object Profiles {
         notes = listOf(EXYNOS),
     ))
 
+    /**
+     * Galaxy A51, from 0.5.55 (branch a51): the A12s' full guest lineup on the Exynos 9611
+     * (SM-A515F, a51, universal9611, Mali-G72, 1080 x 2340 at 450 dpi, vendor Android 13).
+     * The One UI 9 ROM is ported from the S23 FE (system model SM-S721B, device essi); the
+     * vendor partition and the bootloader identify the A51, so [CustomRomRule] lets it through
+     * and [matches] accepts the donor's SoC spelling. Untested.
+     */
+    val A51 = A12S.copy(
+        id = ID_A51,
+        label = "Galaxy A51",
+        modelPrefix = "SM-A515",
+        codename = "a51",
+        socModel = "s5e9611",
+    )
+
     /** The tablets' note (0.5.41): the first tablet sessions, on a tablet system. */
     const val ID_NOTE_TABLET = "profile-tablet"
     const val R_TABLET = "tablet"
@@ -1537,6 +1560,8 @@ object Profiles {
         S_8750_JP,
         // 0.5.55: the Galaxy A12s (ported One UI 9), the M51's guest lineup.
         A12S,
+        // 0.5.55: the Galaxy A51 (ported One UI 9), the same lineup.
+        A51,
     )
 
     /**

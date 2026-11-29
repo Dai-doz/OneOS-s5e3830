@@ -112,6 +112,12 @@ object CustomRomRule {
         val a12s = s.model.startsWith("SM-A127", ignoreCase = true) || bl.startsWith("A127", ignoreCase = true)
         val a14Vendor = s.vendorModel.startsWith("SM-A145", ignoreCase = true)
         if (oneUi && a12s && a14Vendor) return null
+        // The A51's One UI 9 port comes from the S23 FE (system model SM-S721B), while the
+        // bootloader (A515F...) and the vendor partition still say A51.
+        val a51 = (s.model.startsWith("SM-A515", ignoreCase = true) || s.model.startsWith("SM-S721B", ignoreCase = true)) &&
+            bl.startsWith("A515", ignoreCase = true)
+        val a51Vendor = s.vendorModel.startsWith("SM-A515", ignoreCase = true)
+        if (oneUi && a51 && a51Vendor) return null
 
         val port = oneUi && samsungHardware && (
             modelCode.isEmpty() ||

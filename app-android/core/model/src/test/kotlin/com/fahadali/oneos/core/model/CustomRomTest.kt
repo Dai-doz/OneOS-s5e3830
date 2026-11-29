@@ -53,6 +53,14 @@ class CustomRomTest {
         assertEquals(CustomRomRule.R_PORT, check("SM-A127F", "A127FXXSDDXJ1", "SM-A217F", "80000")?.reason)
     }
 
+    /** 0.5.55: the A51 port keeps its A51 vendor and bootloader under a S23 FE system. */
+    @Test
+    fun a51WithS23FeSystemPasses() {
+        assertNull(check("SM-S721B", "A515FXXU8HWI1", "SM-A515F", "90000"))
+        assertNull(check("SM-A515F", "A515FXXU8HWI1", "SM-A515F", "90000"))
+        assertEquals(CustomRomRule.R_PORT, check("SM-S721B", "A515FXXU8HWI1", "SM-A217F", "90000")?.reason)
+    }
+
     /** 0.4.84: a US phone on the other US firmware (carrier U, unlocked U1) is stock, not a port. */
     @Test
     fun canadianModelIsTheUsPhone() {

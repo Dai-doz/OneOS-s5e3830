@@ -1594,6 +1594,7 @@ ro.miui.backdrop_sampling_enabled=true"
             s5e9965) cpu="Exynos 2600" ;;
             s5e9955) cpu="Exynos 2500" ;;
             s5e3830|'Exynos 850'|erd3830|exynos3830) cpu="Exynos 850" ;;
+            s5e9611|'Exynos 9611'|universal9611|exynos9611) cpu="Exynos 9611" ;;
             *) cpu="" ;;
         esac
         # The Folds' overlay says "Qualcomm Snapdragon %s"; every other phone's
@@ -1819,7 +1820,7 @@ ro.miui.backdrop_sampling_enabled=true"
                     SM-S721*) ocpu=s5e9945e ;;
                     *) ocpu=s5e9945 ;;
                 esac ;;
-            s5e9955|s5e9965|s5e9925|s5e8855|s5e8845|s5e8835|s5e8825|s5e3830|'Exynos 850'|erd3830|exynos3830) ocpu="$soc" ;;
+            s5e9955|s5e9965|s5e9925|s5e8855|s5e8845|s5e8835|s5e8825|s5e3830|'Exynos 850'|erd3830|exynos3830|s5e9611|'Exynos 9611'|universal9611|exynos9611) ocpu="$soc" ;;
         esac
         if [ -n "$ocpu" ]; then
             key=ro.product.oplus.cpuinfo

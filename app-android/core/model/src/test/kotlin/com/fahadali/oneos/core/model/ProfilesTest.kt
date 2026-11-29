@@ -313,11 +313,12 @@ class ProfilesTest {
                 Profiles.ID_FOLD5, // 0.5.47 (owner): the same chip
                 Profiles.ID_S_8750_JP, // 0.5.51: the au S25, the S25's list
                 Profiles.ID_A12S, // 0.5.55: the M51's full lineup on the A12s
+                Profiles.ID_A51, // 0.5.55: the same lineup on the A51
             ),
             offerOrigin.map { it.id }.toSet(),
         )
         assertEquals(
-            listOf(Profiles.ID_S_9945, Profiles.ID_S_PLUS_9945, Profiles.ID_A12S),
+            listOf(Profiles.ID_S_9945, Profiles.ID_S_PLUS_9945, Profiles.ID_A12S, Profiles.ID_A51),
             offerOrigin.filter { p -> p.notes.any { it.id == Profiles.ID_NOTE_EXYNOS } }.map { it.id },
         )
         assertEquals(listOf(Profiles.ID_F8U), offerOrigin.filter { it.choice(Images.ID_ORIGINOS7)!!.tested }.map { it.id })
@@ -351,6 +352,8 @@ class ProfilesTest {
                 Profiles.S_8750_JP,
                 // 0.5.55: the Galaxy A12s (ported One UI 9), the M51's guest lineup.
                 Profiles.A12S,
+                // 0.5.55: the Galaxy A51 (ported One UI 9), the same lineup.
+                Profiles.A51,
             ),
             Profiles.BUILT_IN,
         )
@@ -453,6 +456,10 @@ class ProfilesTest {
         assertEquals(Profiles.A12S, Profiles.resolve("SM-A127F", "a14", "Exynos 850").profile)
         assertNull(Profiles.resolve("SM-A145F", "a14", "Exynos 850").profile)
         assertEquals(Profiles.A12S, Profiles.resolve("SM-A127F", "a12s", "exynos850").profile)
+        // The A51 port reports the S23 FE's model and the A51's 9611 vendor.
+        assertEquals(Profiles.A51, Profiles.resolve("SM-A515F", "a51", "s5e9611").profile)
+        assertEquals(Profiles.A51, Profiles.resolve("SM-A515F", "a51", "Exynos 9611").profile)
+        assertNull(Profiles.resolve("SM-S721B", "essi", "Exynos 9611").profile)
         // The A16 4G (0.4.55): the A17's chip and image under its own model number and codename.
         assertEquals(Profiles.A16_4G, Profiles.resolve("SM-A165F", "a16", "MT6789").profile)
         assertEquals(listOf("a16-4g", "Galaxy A16 4G"), listOf(Profiles.A16_4G.id, Profiles.A16_4G.label))
@@ -776,6 +783,13 @@ class ProfilesTest {
         )
         assertEquals("s5e3830", vendor.soc.model)
         assertEquals(Profiles.A12S, Profiles.resolve(vendor).profile)
+        // The A51 port's vendor build.prop: Exynos 9611 / universal9611.
+        val a51 = Fixtures.facts(
+            model = "SM-A515F", device = "a51",
+            soc = SocProps(model = "Exynos 9611", platform = "universal9611", manufacturer = "Samsung", hardware = "exynos9611", chipname = "", egl = "mali"),
+        )
+        assertEquals("s5e9611", a51.soc.model)
+        assertEquals(Profiles.A51, Profiles.resolve(a51).profile)
     }
 
     /** 0.5.06: LineageOS 24 is offered on every phone that offers Infinity-X, right after it, untested; nowhere else. */
@@ -814,7 +828,7 @@ class ProfilesTest {
                 assertNull(p.id, p.choice(Images.ID_ONEUI95))
             }
         }
-        assertEquals(63, Profiles.BUILT_IN.count { it.choice(Images.ID_ONEUI95) != null }) // 0.5.55: + the A12s
+        assertEquals(64, Profiles.BUILT_IN.count { it.choice(Images.ID_ONEUI95) != null }) // 0.5.55: + the A12s and A51
         assertEquals(listOf(Images.ID_OXYGEN16), Profiles.A06.choices.map { it.imageId })
     }
 }

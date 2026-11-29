@@ -41,7 +41,17 @@ class FactProbe(
     private val app = context.applicationContext
 
     fun collect(root: RootSignals): DeviceFacts {
-        val model = props.get("ro.product.model").ifEmpty { Build.MODEL.orEmpty() }
+        val rawModel = props.get("ro.product.model").ifEmpty { Build.MODEL.orEmpty() }
+        val rawDevice = props.first("ro.product.device", "ro.product.vendor.device").ifEmpty { Build.DEVICE.orEmpty() }
+        val vendorModel = props.first("ro.product.vendor.model", "ro.product.odm.model", "ro.boot.product.model")
+        val vendorDevice = props.get("ro.product.vendor.device")
+        val bootloader = Build.BOOTLOADER.orEmpty().takeIf { it.isNotEmpty() && it != Build.UNKNOWN } ?: props.get("ro.bootloader")
+        // The A51's One UI 9 port reports the S23 FE's system model and device. The
+        // vendor partition and bootloader still name the A51.
+        val isA51 = vendorModel.startsWith("SM-A515", ignoreCase = true) ||
+            vendorDevice.equals("a51", ignoreCase = true) || bootloader.startsWith("A515", ignoreCase = true)
+        val model = if (isA51 && !rawModel.startsWith("SM-A515", ignoreCase = true)) "SM-A515F" else rawModel
+        val device = if (isA51 && !rawDevice.equals("a51", ignoreCase = true)) "a51" else rawDevice
         val (panels, complete) = panels()
         val form = FormFactorRules.resolve(
             FormSignals(
@@ -64,7 +74,7 @@ class FactProbe(
             brand = props.get("ro.product.brand").ifEmpty { Build.BRAND.orEmpty() },
             manufacturer = props.get("ro.product.manufacturer").ifEmpty { Build.MANUFACTURER.orEmpty() },
             model = model,
-            device = props.first("ro.product.device", "ro.product.vendor.device").ifEmpty { Build.DEVICE.orEmpty() },
+            device = device,
             soc = SocRules.resolve(socProps),
             socProps = socProps,
             oneUiRaw = props.get("ro.build.version.oneui"),
@@ -85,8 +95,8 @@ class FactProbe(
             screenLockSet = screenLockSet(app),
             kernel = System.getProperty("os.version").orEmpty(),
             cpu = cpu(),
-            bootloader = Build.BOOTLOADER.orEmpty().takeIf { it.isNotEmpty() && it != Build.UNKNOWN } ?: props.get("ro.bootloader"),
-            vendorModel = props.first("ro.product.vendor.model", "ro.product.odm.model", "ro.boot.product.model"),
+            bootloader = bootloader,
+            vendorModel = vendorModel,
         )
     }
 
