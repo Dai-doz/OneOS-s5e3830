@@ -449,6 +449,9 @@ class ProfilesTest {
         // 0.5.55: the Galaxy A12s (SM-A127F, a12s/a12sxxx, s5e3830 or the board platform exynos850).
         assertEquals(Profiles.A12S, Profiles.resolve("SM-A127F", "a12s", "s5e3830").profile)
         assertEquals(Profiles.A12S, Profiles.resolve("SM-A127F", "a12sxxx", "s5e3830").profile)
+        // The One UI 9 port is built on A14 firmware and reports ro.product.device=a14.
+        assertEquals(Profiles.A12S, Profiles.resolve("SM-A127F", "a14", "Exynos 850").profile)
+        assertNull(Profiles.resolve("SM-A145F", "a14", "Exynos 850").profile)
         assertEquals(Profiles.A12S, Profiles.resolve("SM-A127F", "a12s", "exynos850").profile)
         // The A16 4G (0.4.55): the A17's chip and image under its own model number and codename.
         assertEquals(Profiles.A16_4G, Profiles.resolve("SM-A165F", "a16", "MT6789").profile)

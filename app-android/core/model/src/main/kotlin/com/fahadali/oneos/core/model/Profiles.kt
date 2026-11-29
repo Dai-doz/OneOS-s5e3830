@@ -22,8 +22,8 @@ data class ImageChoice(
  * `ro.product.device` is [codename] AND its SoC model is [socModel]. The probe
  * builds matched model OR codename (the old TestedDevice), which would have
  * let an Exynos variant or a renamed model through. The A12s' ported One UI
- * reports `a12sxxx` and may leave `ro.soc.model` empty; its profile accepts
- * those two spellings as well.
+ * reports `a14` (its firmware is an A14 port) and may leave `ro.soc.model`
+ * empty; its profile accepts that codename too, but only under SM-A127*.
  */
 data class PhoneProfile(
     /** Stable id: `ONEOS_PROFILE` in session.env, the stage marker, logs. */
@@ -49,9 +49,13 @@ data class PhoneProfile(
     fun matches(model: String, device: String, soc: String): Boolean {
         val d = device.trim()
         return model.trim().uppercase(Locale.ROOT).startsWith(modelPrefix) &&
-            (d.equals(codename, ignoreCase = true) || (codename == "a12s" && d.startsWith("a12s", ignoreCase = true))) &&
+            (d.equals(codename, ignoreCase = true) ||
+                (codename == "a12s" && (d.startsWith("a12s", ignoreCase = true) || d.equals("a14", ignoreCase = true)))) &&
             (soc.trim().equals(socModel, ignoreCase = true) ||
-                (codename == "a12s" && soc.trim().equals("exynos850", ignoreCase = true)))
+                (codename == "a12s" && soc.trim().let {
+                    it.equals("exynos850", ignoreCase = true) || it.equals("Exynos 850", ignoreCase = true) ||
+                        it.equals("erd3830", ignoreCase = true) || it.equals("exynos3830", ignoreCase = true)
+                }))
     }
 
     fun matches(f: DeviceFacts): Boolean = matches(f.model, f.device, f.soc.model)
