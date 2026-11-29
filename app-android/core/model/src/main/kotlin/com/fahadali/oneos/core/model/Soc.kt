@@ -64,7 +64,13 @@ object SocRules {
         "canoe" to "SM8850",
         "exynos850" to "s5e3830",
         "s5e3830" to "s5e3830",
+        // The A12s' port keeps Samsung's board and platform names (vendor build.prop).
+        "erd3830" to "s5e3830",
+        "exynos3830" to "s5e3830",
     )
+
+    /** Samsung writes the marketing name into ro.soc.model on Exynos 850 firmware. */
+    private val MODEL_ALIASES = mapOf("exynos 850" to "s5e3830")
 
     private val MARKETING = mapOf(
         "SM8450" to "Snapdragon 8 Gen 1",
@@ -99,9 +105,10 @@ object SocRules {
         }
 
         val platform = p.platform.trim()
-        val model = p.model.trim().ifEmpty {
+        val rawModel = p.model.trim().ifEmpty {
             PLATFORM_MODEL[platform.lowercase(Locale.ROOT)].orEmpty()
         }
+        val model = MODEL_ALIASES[rawModel.lowercase(Locale.ROOT)] ?: rawModel
         val marketing = MARKETING[model.uppercase(Locale.ROOT)]
             ?: MARKETING[p.chipname.trim().uppercase(Locale.ROOT)]
             ?: MARKETING[platform.uppercase(Locale.ROOT)]

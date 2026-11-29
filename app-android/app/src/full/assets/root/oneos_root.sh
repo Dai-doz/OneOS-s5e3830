@@ -1663,6 +1663,9 @@ do_launch() {
         refuse "codename $(getprop ro.product.device), profile $M_PROFILE is $2"
     [ "$(getprop ro.soc.model)" = "$3" ] || [ "$2" = a12s -a "$(getprop ro.board.platform)" = s5e3830 ] ||
         [ "$2" = a12s -a "$(getprop ro.board.platform)" = exynos850 ] ||
+        [ "$2" = a12s -a "$(getprop ro.board.platform)" = erd3830 ] ||
+        [ "$2" = a12s -a "$(getprop ro.product.board)" = exynos3830 ] ||
+        [ "$2" = a12s -a "$(getprop ro.soc.model)" = "Exynos 850" ] ||
         refuse "chip $(getprop ro.soc.model), profile $M_PROFILE is $3"
     isdk=$(image_sdk "$M_IMAGE")
     # The tester build's One UI 9.5 on One UI 8 is the only other Android version that starts (a17_on_a16).

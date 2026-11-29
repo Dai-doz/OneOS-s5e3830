@@ -45,6 +45,14 @@ class CustomRomTest {
         assertEquals(CustomRomRule.R_PORT, check("Galaxy S25 Ultra", "A515FXXU8HWI5", "SM-A515F", "90000")?.reason)
     }
 
+    /** 0.5.55: the A12s port's A14 vendor partition is the same Exynos 850 phone, not a port. */
+    @Test
+    fun a12sWithA14VendorPasses() {
+        assertNull(check("SM-A127F", "A127FXXSDDXJ1", "SM-A145F", "80000"))
+        assertNull(check("SM-A127F", "S901BXXSOGZH3", "SM-A145F", "80000"))
+        assertEquals(CustomRomRule.R_PORT, check("SM-A127F", "A127FXXSDDXJ1", "SM-A217F", "80000")?.reason)
+    }
+
     /** 0.4.84: a US phone on the other US firmware (carrier U, unlocked U1) is stock, not a port. */
     @Test
     fun canadianModelIsTheUsPhone() {

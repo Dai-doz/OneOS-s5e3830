@@ -867,8 +867,8 @@ fi
 # 0.5.14: a Galaxy A or M phone takes the A series' own camera (samcam_a.tar, built from the Galaxy
 # A36's One UI 9) where the set has one: the flagship's camera on an A phone's sensors needed the crop,
 # mode and resolution fixes (fix_a_series_*.py) and still failed in 7 of 14 A36 ColorOS reports.
-case "$(getprop ro.product.model)" in
-    SM-A*|SM-M*|SM-X51*)
+case "$(getprop ro.product.model):$(getprop ro.product.vendor.model):$(getprop ro.boot.product.model):$(getprop ro.hardware.chipname)" in
+    SM-A*|SM-M*|SM-X51*|*:SM-A*|*:SM-M*|*3830*)
         if [ -f "$STAGE/samcam_a.tar" ] && [ ! -L "$STAGE/samcam_a.tar" ]; then SAMCAM_TAR="$STAGE/samcam_a.tar"; fi ;;
 esac
 SAMCAM_IMAGE=0
@@ -4000,6 +4000,7 @@ PANO
     <processor model_name="s5e8825" name_cn="三星 Exynos 1280 八核" name_en="Samsung Exynos 1280 Octa-core"/>
     <processor model_name="s5e9925" name_cn="三星 Exynos 2200 八核" name_en="Samsung Exynos 2200 Octa-core"/>
     <processor model_name="s5e3830" name_cn="三星 Exynos 850 八核" name_en="Samsung Exynos 850 Octa-core"/>
+    <processor model_name="Exynos 850" name_cn="三星 Exynos 850 八核" name_en="Samsung Exynos 850 Octa-core"/>
 </settings_device_processor_config>
 EXCPU
             } > "$STAGE/oneos_config_processor.xml" &&
@@ -8534,8 +8535,8 @@ fi
 # 0.5.35: a One UI image on an A or M phone that skips the A series' camera says why (an A17 on 0.5.34,
 # report b23c750d, had the set's samcam_a_oneui.tar and no camera line at all).
 if [ "$A17_ON_A16" != 1 ] && [ $ONEUI_A_CAMERA = 0 ] && grep -q '^ro.build.version.oneui=' "$ROOTFS/system/build.prop" 2>/dev/null; then
-    case "$(getprop ro.product.model)" in
-        SM-A*|SM-M*)
+    case "$(getprop ro.product.model):$(getprop ro.product.vendor.model):$(getprop ro.boot.product.model):$(getprop ro.hardware.chipname)" in
+        SM-A*|SM-M*|*:SM-A*|*:SM-M*|*3830*)
             if [ "${ONEOS_ONEUI_A_CAMERA:-1}" != 1 ]; then echo "Camera: the A series' camera not used (ONEOS_ONEUI_A_CAMERA=0)"
             elif [ ! -f "$OAC_TAR" ] || [ -L "$OAC_TAR" ]; then echo "Camera: the A series' camera not used: no samcam_a_oneui.tar in the stage ($(ls -l "$OAC_TAR" 2>&1 | cut -c1-120))"
             elif [ ! -d "$OAC_DST" ] || [ -L "$OAC_DST" ]; then echo "Camera: the A series' camera not used: the image has no plain system/priv-app/SamsungCamera folder ($(ls -ld "$OAC_DST" 2>&1 | cut -c1-120))"
@@ -8545,8 +8546,8 @@ if [ "$A17_ON_A16" != 1 ] && [ $ONEUI_A_CAMERA = 0 ] && grep -q '^ro.build.versi
 fi
 if [ "$A17_ON_A16" != 1 ] && [ $ONEUI_A_CAMERA = 0 ] && grep -q '^ro.build.version.oneui=' "$ROOTFS/system/build.prop" 2>/dev/null && [ "${ONEOS_ONEUI_A_CAMERA:-1}" = 1 ] &&
    [ -f "$OAC_TAR" ] && [ ! -L "$OAC_TAR" ] && [ -d "$OAC_DST" ] && [ ! -L "$OAC_DST" ] && [ ! -L "$OAC_DIR" ]; then
-    case "$(getprop ro.product.model)" in
-        SM-A*|SM-M*)
+    case "$(getprop ro.product.model):$(getprop ro.product.vendor.model):$(getprop ro.boot.product.model):$(getprop ro.hardware.chipname)" in
+        SM-A*|SM-M*|*:SM-A*|*:SM-M*|*3830*)
             st="$(stat -c %s:%Y "$OAC_TAR")"
             if [ "$(cat "$OAC_DIR/.from_tar" 2>/dev/null)" != "$st" ]; then
                 rm -rf "$OAC_DIR" && mkdir -p "$OAC_DIR" && $BB tar -xf "$OAC_TAR" -C "$OAC_DIR" && echo "$st" > "$OAC_DIR/.from_tar" ||

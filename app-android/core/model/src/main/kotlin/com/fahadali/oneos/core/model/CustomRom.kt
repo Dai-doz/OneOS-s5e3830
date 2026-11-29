@@ -105,6 +105,14 @@ object CustomRomRule {
         // The phone itself, as far as the bootloader and the vendor partition tell.
         val real = vendorCode.ifEmpty { if (blSamsung) bl.take(modelCode.length.coerceAtLeast(5)) else "" }
 
+        // 0.5.55: the Galaxy A12s' One UI port uses the Exynos 850 A14 vendor partition
+        // (ro.product.vendor.model=SM-A145F, device a14). It is the A12s underneath; the
+        // A14 vendor is not a different phone. The U/U1/W rule already allows a firmware's
+        // vendor under another model number of the same hardware.
+        val a12s = s.model.startsWith("SM-A127", ignoreCase = true) || bl.startsWith("A127", ignoreCase = true)
+        val a14Vendor = s.vendorModel.startsWith("SM-A145", ignoreCase = true)
+        if (oneUi && a12s && a14Vendor) return null
+
         val port = oneUi && samsungHardware && (
             modelCode.isEmpty() ||
                 (blSamsung && !bootloaderOf(bl, modelFamily)) ||

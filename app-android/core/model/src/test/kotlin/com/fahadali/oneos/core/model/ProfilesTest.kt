@@ -765,6 +765,14 @@ class ProfilesTest {
         )
         assertEquals("s5e3830", a12s.soc.model)
         assertEquals(Profiles.A12S, Profiles.resolve(a12s).profile)
+        // Samsung's Exynos 850 firmware writes the marketing name in ro.soc.model and erd3830
+        // in ro.board.platform (the A12s port's vendor build.prop).
+        val vendor = Fixtures.facts(
+            model = "SM-A127F", device = "a12s",
+            soc = SocProps(model = "Exynos 850", platform = "erd3830", manufacturer = "Samsung", hardware = "exynos3830", chipname = "", egl = "mali"),
+        )
+        assertEquals("s5e3830", vendor.soc.model)
+        assertEquals(Profiles.A12S, Profiles.resolve(vendor).profile)
     }
 
     /** 0.5.06: LineageOS 24 is offered on every phone that offers Infinity-X, right after it, untested; nowhere else. */

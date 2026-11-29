@@ -2875,7 +2875,7 @@ while true; do
             # the A36 it alone missed about 240 frames in 30 s. Once per guest data (marker), so a user who
             # turns it back on (Developer options > Allow window-level blurs; Android 17: Accessibility > Color and
             # motion > Reduce blur effects, its developer toggle writing nothing in PixelOS 17) keeps it.
-            case \"\$(getprop ro.product.model)\" in SM-A*|SM-M*|SM-X51*)
+            case \"\$(getprop ro.product.model):\$(getprop ro.product.vendor.model):\$(getprop ro.boot.product.model):\$(getprop ro.hardware.chipname)\" in SM-A*|SM-M*|SM-X51*|*:SM-A*|*:SM-M*|*3830*)
                 if [ ! -f $STAGE/data/oneos_blur_default ]; then
                     $BB nsenter -t \$PID -m /system/bin/sh /data/oneos_genv.sh /system/bin/settings put global disable_window_blurs 1 2>/dev/null &&
                         touch $STAGE/data/oneos_blur_default && echo \"[UI Activator] window blur off once (mid-range Galaxy; Developer options > Allow window-level blurs, or on Android 17 Accessibility > Color and motion > Reduce blur effects, turn it back on)\"
