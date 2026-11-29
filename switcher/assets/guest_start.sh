@@ -60,10 +60,10 @@ if [ "${ONEOS_SHARE_FILES:-0}" = 1 ]; then
     # (rprivate: One UI and its daemons keep theirs), One UI's real storage is under it. A bind from a
     # mount of another namespace is refused (EINVAL: /proc/<pid>/cwd of a host process, 0.5.20 test).
     SRC=/postinstall/data/media/0
-    if awk '$5 == "/postinstall/data/media"' /proc/self/mountinfo | grep -q .; then
+    if $BB awk '$5 == "/postinstall/data/media"' /proc/self/mountinfo | $BB grep -q .; then
         $BB umount -l /postinstall/data/media 2>/dev/null
     fi
-    awk '$5 == "/postinstall/data/media"' /proc/self/mountinfo | grep -q . && SRC=/nonexistent
+    $BB awk '$5 == "/postinstall/data/media"' /proc/self/mountinfo | $BB grep -q . && SRC=/nonexistent
     # Never the guest's own storage (the staged /data/media, this root's /data/media).
     [ "$(stat -c %d:%i "$SRC" 2>/dev/null)" = "$(stat -c %d:%i /data/media/0 2>/dev/null)" ] && SRC=/nonexistent
     if [ -d "$SRC/" ] && mkdir -p "$SHARE_HOLD" && $BB mount -t tmpfs -o mode=0700,nosuid,nodev tmpfs "$SHARE_HOLD" &&
@@ -79,7 +79,7 @@ if [ "${ONEOS_SHARE_FILES:-0}" = 1 ]; then
     fi
 fi
 $BB umount -l /postinstall 2>/dev/null
-if awk '$5 ~ "^/postinstall(/|$)"' /proc/self/mountinfo | grep -q .; then
+if $BB awk '$5 ~ "^/postinstall(/|$)"' /proc/self/mountinfo | $BB grep -q .; then
     echo "[Pivoted Root] FATAL: host mounts still under /postinstall. Not starting the guest."
     exit 1
 fi
@@ -92,10 +92,13 @@ export PATH=/system/bin:/system/xbin
 # real /data/media (and 0.5.31's read-only One UI view for Bring apps, /mnt/oneos_oneui).
 # Drop them in this (private) namespace before anything in
 # the guest runs; the guest builds its own from its staged /data/media below.
-for m in $(awk '$5 ~ "^/(mnt/(pass_through|installer|androidwritable|runtime|user|oneos_oneui)|storage)(/|$)" {print $5}' /proc/self/mountinfo | sort -r); do
+# The image's toybox awk/sort/grep/wc can be built for a newer CPU than the
+# phone (OriginOS on the A12s: SIGILL here), so run them from the root manager's
+# busybox, the one guest_prepare.sh checked before the pivot.
+for m in $($BB awk '$5 ~ "^/(mnt/(pass_through|installer|androidwritable|runtime|user|oneos_oneui)|storage)(/|$)" {print $5}' /proc/self/mountinfo | $BB sort -r); do
     $BB umount -l "$m" 2>/dev/null
 done
-left=$(awk '$5 ~ "^/(mnt/(pass_through|installer|androidwritable|runtime|user|oneos_oneui)|storage)(/|$)"' /proc/self/mountinfo | wc -l)
+left=$($BB awk '$5 ~ "^/(mnt/(pass_through|installer|androidwritable|runtime|user|oneos_oneui)|storage)(/|$)"' /proc/self/mountinfo | $BB wc -l)
 if [ "$left" != 0 ]; then
     echo "[Pivoted Root] FATAL: $left host storage views still mounted. Not starting the guest."
     exit 1
