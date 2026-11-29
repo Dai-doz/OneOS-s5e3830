@@ -351,20 +351,28 @@ SEXT_MOUNT=0
 if [ -L "$ROOTFS/system_ext" ] && [ "$(readlink "$ROOTFS/system_ext")" = /system/system_ext ] &&
    [ -d "$ROOTFS/system/system_ext" ] && [ ! -L "$ROOTFS/system/system_ext" ] &&
    grep -aq '/system_ext/framework/' "$ROOTFS/system/etc/classpaths/bootclasspath.pb" 2>/dev/null; then
-    ROV="$STAGE/root_ov"
-    [ ! -L "$ROV" ] || { echo "ERROR: $ROV is a symlink; not starting the guest"; exit 3; }
-    mkdir -p "$ROV"
-    mount | grep -q " $ROV " || $BB mount -t tmpfs -o size=64k,mode=755 tmpfs "$ROV"
-    $BB mount --make-private "$ROV" 2>/dev/null || true
-    rm -rf "$ROV/up" && mkdir -p "$ROV/up/system_ext" && chmod 755 "$ROV/up" "$ROV/up/system_ext"
-    $BB chcon u:object_r:system_file:s0 "$ROV/up/system_ext" 2>/dev/null || true
-    if $BB mount -t overlay overlay -o "ro,lowerdir=$ROV/up:$ROOTFS" "$ROOTFS" &&
-       [ -d "$ROOTFS/system_ext" ] && [ ! -L "$ROOTFS/system_ext" ] && [ -f "$ROOTFS/system/etc/classpaths/bootclasspath.pb" ]; then
-        SEXT_MOUNT=1
-        echo "/system_ext: the boot classpath has /system_ext jars and the image links /system_ext; root overlay made, the folder is bound at the end"
+    # 0.5.55: the A12s' One UI 9 kernel refuses a read-only overlay on the guest
+    # root ("Operation not supported on transport endpoint"). OriginOS still
+    # gets the real /system/system_ext below (GUEST_SYSTEM_EXT); it just will not
+    # have a separate /system_ext mount point at /.
+    if [ "${ONEOS_PROFILE:-}" = a12s ]; then
+        echo "/system_ext: root overlay skipped on the A12s (kernel does not support it); using /system/system_ext"
     else
-        echo "ERROR: could not give /system_ext its own mount (overlay on $ROOTFS); not starting the guest"
-        exit 3
+        ROV="$STAGE/root_ov"
+        [ ! -L "$ROV" ] || { echo "ERROR: $ROV is a symlink; not starting the guest"; exit 3; }
+        mkdir -p "$ROV"
+        mount | grep -q " $ROV " || $BB mount -t tmpfs -o size=64k,mode=755 tmpfs "$ROV"
+        $BB mount --make-private "$ROV" 2>/dev/null || true
+        rm -rf "$ROV/up" && mkdir -p "$ROV/up/system_ext" && chmod 755 "$ROV/up" "$ROV/up/system_ext"
+        $BB chcon u:object_r:system_file:s0 "$ROV/up/system_ext" 2>/dev/null || true
+        if $BB mount -t overlay overlay -o "ro,lowerdir=$ROV/up:$ROOTFS" "$ROOTFS" &&
+           [ -d "$ROOTFS/system_ext" ] && [ ! -L "$ROOTFS/system_ext" ] && [ -f "$ROOTFS/system/etc/classpaths/bootclasspath.pb" ]; then
+            SEXT_MOUNT=1
+            echo "/system_ext: the boot classpath has /system_ext jars and the image links /system_ext; root overlay made, the folder is bound at the end"
+        else
+            echo "ERROR: could not give /system_ext its own mount (overlay on $ROOTFS); not starting the guest"
+            exit 3
+        fi
     fi
 fi
 
